@@ -1,0 +1,8 @@
+﻿{
+  "profiles": {
+    "SEePulseCheck.CodeGenApp": {
+      "commandName": "Project",
+      "commandLineArgs": ""
+    }
+  }
+}

@@ -1,0 +1,157 @@
+﻿<!--@AiCode-->
+<div class="list-container">
+    <div class="container mt-4">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 p-3 page-header">
+            <h3 class="mb-0 flex-grow-1">
+                <i class="bi bi-chat-left-quote me-2"></i>
+                {{ 'FEEDBACK_LIST.TITLE' | translate }}
+            </h3>
+            <a routerLink="/dashboard" class="btn btn-light" title="{{ 'FEEDBACK_LIST.BACK_TO_DASHBOARD' | translate }}">
+                <i class="bi bi-arrow-left-circle me-2"></i>
+                <span class="d-none d-md-inline">{{ 'COMMON.BACK' | translate }}</span>
+            </a>
+        </div>
+        
+        <!-- Toolbar -->
+        <div class="list-toolbar">
+            <div class="row g-3 align-items-center">
+                <div class="col-auto">
+                    <button *ngIf="canAdd" class="btn btn-primary" (click)="addCommand()">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        <span class="d-none d-sm-inline">{{ 'FEEDBACK_LIST.ADD_ITEM' | translate }}</span>
+                        <span class="d-inline d-sm-none"><i class="bi bi-plus"></i></span>
+                    </button>
+                </div>
+                <div class="col">
+                    <input *ngIf="canSearch" type="text" class="form-control" [(ngModel)]="searchTerm" [placeholder]="'FEEDBACK_LIST.SEARCH_PLACEHOLDER' | translate">
+                </div>
+                <div class="col-auto">
+                    <button *ngIf="canRefresh" class="btn btn-outline-primary" (click)="reloadData()" title="{{ 'FEEDBACK_LIST.REFRESH' | translate }}">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- List Items -->
+        <div class="list-items">
+            <div *ngFor="let item of dataItems" class="modern-list-item">
+                <!-- Item Header -->
+                <div class="list-item-header">
+                    <div class="list-item-icon">
+                        <i class="bi bi-chat-left-quote"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="list-item-title">
+                            {{ item.author }}
+                            <span class="ms-2 badge" [ngClass]="getCategoryBadgeClass(item.category)">
+                                <i class="bi bi-tag me-1"></i>
+                                {{ getCategoryLabel(item.category) | translate }}
+                            </span>
+                        </h5>
+                        <p class="list-item-subtitle mb-0">
+                            <i class="bi bi-calendar me-1"></i>
+                            {{ item.timestamp | date:'dd.MM.yyyy HH:mm' }}
+                        </p>
+                    </div>
+                    <div>
+                        <span class="badge" [ngClass]="getStatusBadgeClass(item.status)">
+                            {{ getStatusLabel(item.status) | translate }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Text -->
+                <p class="list-item-description" *ngIf="item.text">
+                    {{ item.text | slice:0:150 }}{{ item.text.length > 150 ? '...' : '' }}
+                </p>
+                
+                <!-- AI Summary -->
+                <div *ngIf="item.summary" class="alert alert-info mb-3">
+                    <div class="d-flex align-items-start">
+                        <i class="bi bi-cpu me-2 mt-1"></i>
+                        <div>
+                            <strong>{{ 'FEEDBACK_LIST.AI_SUMMARY' | translate }}:</strong>
+                            <span class="ms-2">{{ item.summary }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Details Grid -->
+                <div class="list-item-details">
+                    <div class="detail-row">
+                        <span class="detail-label">
+                            <i class="bi bi-star me-1"></i>
+                            {{ 'FEEDBACK_LIST.RATING' | translate }}:
+                        </span>
+                        <span class="detail-value">
+                            <i class="bi bi-star-fill text-warning"></i>
+                            {{ item.rating }}/5
+                        </span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">
+                            <i class="bi bi-emoji-smile me-1"></i>
+                            {{ 'FEEDBACK_LIST.SENTIMENT' | translate }}:
+                        </span>
+                        <span class="detail-value">
+                            <i [class]="getSentimentIcon(item.sentiment)"></i>
+                            {{ getSentimentLabel(item.sentiment) | translate }}
+                        </span>
+                    </div>
+
+                    <div class="detail-row" *ngIf="item.sentimentScore !== null && item.sentimentScore !== undefined">
+                        <span class="detail-label">
+                            <i class="bi bi-cpu me-1"></i>
+                            {{ 'FEEDBACK_LIST.AI_RATING' | translate }}:
+                        </span>
+                        <span class="detail-value">{{ item.sentimentScore | number:'1.2-2' }}</span>
+                    </div>
+                    
+                    <div class="detail-row" *ngIf="item.priority">
+                        <span class="detail-label">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            {{ 'FEEDBACK_LIST.PRIORITY' | translate }}:
+                        </span>
+                        <span class="detail-value">{{ item.priority }}</span>
+                    </div>
+                </div>
+                
+                <!-- Keywords Tags -->
+                <div *ngIf="item.keywords" class="mt-2 mb-2">
+                    <div class="d-flex align-items-center flex-wrap gap-1">
+                        <span class="text-muted me-2">
+                            <i class="bi bi-tags me-1"></i>
+                            {{ 'FEEDBACK_LIST.KEYWORDS' | translate }}:
+                        </span>
+                        <span *ngFor="let keyword of getKeywordsArray(item.keywords)" class="badge bg-secondary text-white">
+                            {{ keyword }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="list-item-actions">
+                    <button *ngIf="canEdit" class="btn btn-outline-secondary" (click)="editCommand(item)">
+                        <i class="bi bi-pencil me-2"></i>
+                        {{ 'FEEDBACK_LIST.EDIT' | translate }}
+                    </button>
+                    <button *ngIf="canDelete" class="btn btn-outline-danger" (click)="deleteCommand(item)">
+                        <i class="bi bi-trash me-2"></i>
+                        {{ 'FEEDBACK_LIST.DELETE' | translate }}
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Empty State -->
+            <div *ngIf="dataItems.length === 0" class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="bi bi-chat-left-quote"></i>
+                </div>
+                <p class="empty-state-text">{{ 'COMMON.NO_DATA' | translate }}</p>
+            </div>
+        </div>
+    </div>
+</div>

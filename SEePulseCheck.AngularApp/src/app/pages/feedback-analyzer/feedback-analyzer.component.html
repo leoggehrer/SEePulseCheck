@@ -1,0 +1,172 @@
+<!--@AiCode-->
+<header>
+  <div class="logo">
+    <div class="logo-pulse"></div>
+    PulseCheck
+  </div>
+  <div class="header-right">
+    <div class="n8n-status">
+      <div class="status-indicator"></div>
+      n8n AI Sentiment-Agent
+    </div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- STATS -->
+    <div>
+      <div class="section-label">// Übersicht</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num">{{ stats.total }}</div>
+          <div class="stat-label">Feedbacks gesamt</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num pos">{{ stats.positive }}</div>
+          <div class="stat-label">Positiv</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num neu">{{ stats.neutral }}</div>
+          <div class="stat-label">Neutral</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num neg">{{ stats.negative }}</div>
+          <div class="stat-label">Negativ</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="section-label" style="margin-bottom:8px;">// Sentiment Verteilung</div>
+        <div class="sentiment-bar">
+          <div class="bar-seg bar-pos" [style.width]="getBarWidth(stats.positive)"></div>
+          <div class="bar-seg bar-neu" [style.width]="getBarWidth(stats.neutral)"></div>
+          <div class="bar-seg bar-neg" [style.width]="getBarWidth(stats.negative)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div>
+      <div class="section-label">// Neues Feedback</div>
+      <div class="feedback-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" [(ngModel)]="newFeedback.author" placeholder="Max Mustermann">
+          </div>
+          <div class="form-group">
+            <label>Kategorie</label>
+            <select [(ngModel)]="newFeedback.category">
+              <option [value]="FeedbackCategory.Product">Produkt</option>
+              <option [value]="FeedbackCategory.Service">Service</option>
+              <option [value]="FeedbackCategory.Support">Support</option>
+              <option [value]="FeedbackCategory.General">Allgemein</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Bewertung</label>
+          <div class="star-row">
+            <span class="star" 
+                  *ngFor="let star of [1,2,3,4,5]" 
+                  [class.active]="isStarActive(star)"
+                  (click)="setRating(star)">★</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Feedback Text</label>
+          <textarea [(ngModel)]="newFeedback.text" placeholder="Teile deine Erfahrung..."></textarea>
+        </div>
+
+        <button class="btn-submit" [disabled]="isSubmitting" (click)="submitFeedback()">
+          <div class="spinner" [style.display]="isSubmitting ? 'block' : 'none'"></div>
+          <span>{{ isSubmitting ? 'KI analysiert...' : 'Analysieren & Speichern' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Back Button -->
+    <div>
+      <a routerLink="/dashboard" class="btn-back">
+        <i class="bi bi-arrow-left-circle me-2"></i>
+        Zurück zum Dashboard
+      </a>
+    </div>
+
+  </div>
+
+  <!-- FEED -->
+  <div class="feed">
+    <div class="feed-top">
+      <div class="feed-title">Kunden­<span>stimmen</span></div>
+      <div class="feed-count">{{ filteredFeedbacks.length }} Einträge</div>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="tab" 
+              [class.active]="currentFilter === 'all'" 
+              (click)="setFilter('all')">Alle</button>
+      <button class="tab" 
+              [class.active]="currentFilter === 'positive'" 
+              (click)="setFilter('positive')">😊 Positiv</button>
+      <button class="tab" 
+              [class.active]="currentFilter === 'neutral'" 
+              (click)="setFilter('neutral')">😐 Neutral</button>
+      <button class="tab" 
+              [class.active]="currentFilter === 'negative'" 
+              (click)="setFilter('negative')">😞 Negativ</button>
+      <button class="tab" 
+              [class.active]="currentFilter === 'pending'" 
+              (click)="setFilter('pending')">⏳ Ausstehend</button>
+    </div>
+
+    <div class="cards">
+      <!-- Empty State -->
+      <div *ngIf="filteredFeedbacks.length === 0" class="empty-feed">
+        <span class="big-icon">🔍</span>
+        <p>Noch kein Feedback in dieser Kategorie.<br>Füge das erste hinzu!</p>
+      </div>
+
+      <!-- Feedback Cards -->
+      <div *ngFor="let fb of filteredFeedbacks" class="card" [ngClass]="getSentimentClass(fb.sentiment)">
+        <div class="card-top">
+          <div>
+            <div class="card-author">{{ fb.author || 'Anonym' }}</div>
+            <div class="card-meta">
+              <span class="category-tag">{{ getCategoryLabel(fb.category) }}</span>
+              <span class="card-date">{{ formatDate(fb.createdOn) }}</span>
+            </div>
+          </div>
+          <div class="card-right">
+            <span class="sentiment-badge" [ngClass]="getSentimentClass(fb.sentiment)">
+              {{ getSentimentLabel(fb.sentiment) }}
+            </span>
+            <div class="stars-display">{{ getStars(fb.rating) }}</div>
+          </div>
+        </div>
+
+        <div class="card-text">{{ fb.text }}</div>
+
+        <!-- Analyzing Badge -->
+        <div *ngIf="fb.sentiment === Sentiment.Pending" class="analyzing-badge">
+          <div class="mini-spinner"></div>
+          KI analysiert Sentiment...
+        </div>
+
+        <!-- AI Summary -->
+        <div *ngIf="fb.summary" class="card-summary">{{ fb.summary }}</div>
+
+        <!-- Keywords -->
+        <div *ngIf="fb.keywords" class="card-keywords">
+          <span *ngFor="let keyword of parseKeywords(fb.keywords)" class="keyword">{{ keyword }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

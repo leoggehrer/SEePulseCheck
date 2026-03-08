@@ -1,0 +1,163 @@
+﻿<!--@AiCode-->
+<div *ngIf="dataItem" class="modern-edit-container">
+    <div class="modern-edit-card">
+        <div class="modern-edit-header d-flex justify-content-between align-items-center">
+            <h3><i class="bi bi-chat-left-quote me-2"></i>{{ title | translate }}</h3>
+            <button type="button" class="btn-close-custom" [ariaLabel]="'COMMON.CLOSE' | translate" (click)="dismiss()">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modern-edit-body">
+            <form (ngSubmit)="submitForm()" #editForm="ngForm">
+                <!-- Grundinformationen -->
+                <div class="form-section">
+                    <h4 class="form-section-title">
+                        <i class="bi bi-info-circle"></i>
+                        {{ 'FEEDBACK_EDIT.BASIC_INFO' | translate }}
+                    </h4>
+                    
+                    <div class="modern-form-group">
+                        <label for="author" class="modern-form-label">
+                            <i class="bi bi-person"></i>
+                            {{ 'FEEDBACK_EDIT.AUTHOR' | translate }}
+                        </label>
+                        <input id="author" class="form-control modern-form-control" [(ngModel)]="dataItem.author" name="author" required maxlength="200" />
+                    </div>
+                    
+                    <div class="modern-form-group">
+                        <label for="text" class="modern-form-label">
+                            <i class="bi bi-chat-left-text"></i>
+                            {{ 'FEEDBACK_EDIT.TEXT' | translate }}
+                        </label>
+                        <textarea id="text" class="form-control modern-form-control" [(ngModel)]="dataItem.text" name="text" required maxlength="5000" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="modern-form-group">
+                        <label for="category" class="modern-form-label">
+                            <i class="bi bi-tag"></i>
+                            {{ 'FEEDBACK_EDIT.CATEGORY' | translate }}
+                        </label>
+                        <select id="category" class="form-select modern-form-select" [(ngModel)]="dataItem.category" name="category" required>
+                            <option [ngValue]="null">{{ 'FEEDBACK_EDIT.SELECT_CATEGORY' | translate }}</option>
+                            <option *ngFor="let cat of categories" [ngValue]="cat">{{ getCategoryLabel(cat) | translate }}</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Bewertung und Sentiment -->
+                <div class="form-section">
+                    <h4 class="form-section-title">
+                        <i class="bi bi-star"></i>
+                        {{ 'FEEDBACK_EDIT.RATING_SENTIMENT' | translate }}
+                    </h4>
+                    
+                    <div class="modern-form-group">
+                        <label for="rating" class="modern-form-label">
+                            <i class="bi bi-star-fill"></i>
+                            {{ 'FEEDBACK_EDIT.RATING' | translate }} (1-5)
+                        </label>
+                        <input id="rating" type="number" class="form-control modern-form-control" [(ngModel)]="dataItem.rating" name="rating" min="1" max="5" required />
+                    </div>
+                    
+                    <div class="modern-form-group">
+                        <label for="sentiment" class="modern-form-label">
+                            <i class="bi bi-emoji-smile"></i>
+                            {{ 'FEEDBACK_EDIT.SENTIMENT' | translate }}
+                        </label>
+                        <select id="sentiment" class="form-select modern-form-select" [(ngModel)]="dataItem.sentiment" name="sentiment" required>
+                            <option [ngValue]="null">{{ 'FEEDBACK_EDIT.SELECT_SENTIMENT' | translate }}</option>
+                            <option *ngFor="let sent of sentiments" [ngValue]="sent">{{ getSentimentLabel(sent) | translate }}</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Status und Metadaten -->
+                <div class="form-section">
+                    <h4 class="form-section-title">
+                        <i class="bi bi-sliders"></i>
+                        {{ 'FEEDBACK_EDIT.STATUS_METADATA' | translate }}
+                    </h4>
+                    
+                    <div class="modern-form-group">
+                        <label for="status" class="modern-form-label">
+                            <i class="bi bi-circle"></i>
+                            {{ 'FEEDBACK_EDIT.STATUS' | translate }}
+                        </label>
+                        <select id="status" class="form-select modern-form-select" [(ngModel)]="dataItem.status" name="status" required>
+                            <option [ngValue]="null">{{ 'FEEDBACK_EDIT.SELECT_STATUS' | translate }}</option>
+                            <option *ngFor="let stat of statuses" [ngValue]="stat">{{ getStatusLabel(stat) | translate }}</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modern-form-group">
+                        <label for="timestamp" class="modern-form-label">
+                            <i class="bi bi-calendar"></i>
+                            {{ 'FEEDBACK_EDIT.TIMESTAMP' | translate }}
+                        </label>
+                        <input id="timestamp" type="datetime-local" class="form-control modern-form-control" [(ngModel)]="dataItem.timestamp" name="timestamp" required />
+                    </div>
+                    
+                    <div class="modern-form-group">
+                        <label for="priority" class="modern-form-label">
+                            <i class="bi bi-exclamation-circle"></i>
+                            {{ 'FEEDBACK_EDIT.PRIORITY' | translate }}
+                        </label>
+                        <input id="priority" type="number" class="form-control modern-form-control" [(ngModel)]="dataItem.priority" name="priority" min="0" />
+                    </div>
+                    
+                    <div class="modern-form-group">
+                        <label for="sentimentScore" class="modern-form-label">
+                            <i class="bi bi-graph-up"></i>
+                            {{ 'FEEDBACK_EDIT.SENTIMENT_SCORE' | translate }}
+                        </label>
+                        <input id="sentimentScore" type="number" class="form-control modern-form-control" [(ngModel)]="dataItem.sentimentScore" name="sentimentScore" step="0.01" min="0" max="1" />
+                    </div>
+                </div>
+                
+                <!-- Zusätzliche Informationen -->
+                <div class="form-section">
+                    <h4 class="form-section-title">
+                        <i class="bi bi-file-text"></i>
+                        {{ 'FEEDBACK_EDIT.ADDITIONAL_INFO' | translate }}
+                    </h4>
+                    
+                    <div class="modern-form-group">
+                        <label for="keywords" class="modern-form-label">
+                            <i class="bi bi-hash"></i>
+                            {{ 'FEEDBACK_EDIT.KEYWORDS' | translate }}
+                        </label>
+                        <input id="keywords" class="form-control modern-form-control" [(ngModel)]="dataItem.keywords" name="keywords" maxlength="500" />
+                    </div>
+                    
+                    <div class="modern-form-group">
+                        <label for="summary" class="modern-form-label">
+                            <i class="bi bi-list"></i>
+                            {{ 'FEEDBACK_EDIT.SUMMARY' | translate }}
+                        </label>
+                        <textarea id="summary" class="form-control modern-form-control" [(ngModel)]="dataItem.summary" name="summary" maxlength="1000" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="modern-form-group">
+                        <label for="response" class="modern-form-label">
+                            <i class="bi bi-reply"></i>
+                            {{ 'FEEDBACK_EDIT.RESPONSE' | translate }}
+                        </label>
+                        <textarea id="response" class="form-control modern-form-control" [(ngModel)]="dataItem.response" name="response" maxlength="2000" rows="3"></textarea>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="modern-form-actions">
+                    <button class="btn modern-btn-save" type="submit" [disabled]="!editForm.valid">
+                        <i class="bi bi-check-lg me-2"></i>
+                        {{ 'COMMON.SAVE' | translate }}
+                    </button>
+                    <button class="btn modern-btn-cancel" type="button" (click)="cancelForm()">
+                        <i class="bi bi-x-lg me-2"></i>
+                        {{ 'COMMON.CANCEL' | translate }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
