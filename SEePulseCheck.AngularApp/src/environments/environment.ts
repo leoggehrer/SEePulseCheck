@@ -6,7 +6,7 @@ export const environment = {
   production: false,
   pwaEnabled: false,
   loginRequired: false,
-  API_BASE_URL: 'https://localhost:7074/api',
+  API_BASE_URL: 'https://localhost:7124/api',
   N8N_RATE_FEEDBACK_AI_URL: 'http://localhost:5678/webhook/rate-feedback-ai',
   LOCALE: 'de-DE',
 };

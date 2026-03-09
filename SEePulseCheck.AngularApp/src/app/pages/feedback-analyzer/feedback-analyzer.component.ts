@@ -125,21 +125,20 @@ export class FeedbackAnalyzerComponent implements OnInit {
 
   getSentimentLabel(sentiment: Sentiment): string {
     switch (sentiment) {
-      case Sentiment.Positive: return '😊 Positiv';
-      case Sentiment.Neutral: return '😐 Neutral';
-      case Sentiment.Negative: return '😞 Negativ';
-      default: return '⏳ Ausstehend';
+      case Sentiment.Positive: return 'FEEDBACK_SENTIMENT.POSITIVE';
+      case Sentiment.Neutral:  return 'FEEDBACK_SENTIMENT.NEUTRAL';
+      case Sentiment.Negative: return 'FEEDBACK_SENTIMENT.NEGATIVE';
+      default:                 return 'FEEDBACK_SENTIMENT.PENDING';
     }
   }
 
   getCategoryLabel(category: FeedbackCategory): string {
-    const labels: { [key: number]: string } = {
-      [FeedbackCategory.Product]: 'Produkt',
-      [FeedbackCategory.Service]: 'Service',
-      [FeedbackCategory.Support]: 'Support',
-      [FeedbackCategory.General]: 'Allgemein'
-    };
-    return labels[category] || 'Allgemein';
+    switch (category) {
+      case FeedbackCategory.Product: return 'FEEDBACK_CATEGORY.PRODUCT';
+      case FeedbackCategory.Service: return 'FEEDBACK_CATEGORY.SERVICE';
+      case FeedbackCategory.Support: return 'FEEDBACK_CATEGORY.SUPPORT';
+      default:                       return 'FEEDBACK_CATEGORY.GENERAL';
+    }
   }
 
   getStars(rating: number): string {

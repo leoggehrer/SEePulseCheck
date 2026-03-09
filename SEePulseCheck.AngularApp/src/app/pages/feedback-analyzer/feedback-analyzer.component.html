@@ -1,172 +1,217 @@
 <!--@AiCode-->
-<header>
-  <div class="logo">
-    <div class="logo-pulse"></div>
-    PulseCheck
-  </div>
-  <div class="header-right">
-    <div class="n8n-status">
-      <div class="status-indicator"></div>
-      n8n AI Sentiment-Agent
-    </div>
-  </div>
-</header>
+<div class="list-container">
+  <div class="container mt-4">
 
-<div class="main">
-
-  <!-- SIDEBAR -->
-  <div class="sidebar">
-
-    <!-- STATS -->
-    <div>
-      <div class="section-label">// Übersicht</div>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-num">{{ stats.total }}</div>
-          <div class="stat-label">Feedbacks gesamt</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num pos">{{ stats.positive }}</div>
-          <div class="stat-label">Positiv</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num neu">{{ stats.neutral }}</div>
-          <div class="stat-label">Neutral</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num neg">{{ stats.negative }}</div>
-          <div class="stat-label">Negativ</div>
-        </div>
-      </div>
-      <div style="margin-top:12px;">
-        <div class="section-label" style="margin-bottom:8px;">// Sentiment Verteilung</div>
-        <div class="sentiment-bar">
-          <div class="bar-seg bar-pos" [style.width]="getBarWidth(stats.positive)"></div>
-          <div class="bar-seg bar-neu" [style.width]="getBarWidth(stats.neutral)"></div>
-          <div class="bar-seg bar-neg" [style.width]="getBarWidth(stats.negative)"></div>
-        </div>
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 p-3 page-header">
+      <h3 class="mb-0 d-flex align-items-center gap-2">
+        <div class="logo-pulse"></div>
+        {{ 'FEEDBACK_ANALYZER.TITLE' | translate }}
+      </h3>
+      <div class="n8n-status d-none d-md-flex align-items-center gap-2">
+        <div class="status-indicator"></div>
+        <small>{{ 'FEEDBACK_ANALYZER.N8N_STATUS' | translate }}</small>
       </div>
     </div>
 
-    <!-- FORM -->
-    <div>
-      <div class="section-label">// Neues Feedback</div>
-      <div class="feedback-form">
-        <div class="form-row">
-          <div class="form-group">
-            <label>Name</label>
-            <input type="text" [(ngModel)]="newFeedback.author" placeholder="Max Mustermann">
+    <div class="row g-4">
+
+      <!-- LEFT: Stats + Form -->
+      <div class="col-lg-4">
+
+        <!-- Stats Card -->
+        <div class="modern-edit-card mb-3">
+          <div class="modern-edit-header">
+            <h5 class="mb-0">
+              <i class="bi bi-bar-chart me-2"></i>{{ 'FEEDBACK_ANALYZER.OVERVIEW' | translate }}
+            </h5>
           </div>
-          <div class="form-group">
-            <label>Kategorie</label>
-            <select [(ngModel)]="newFeedback.category">
-              <option [value]="FeedbackCategory.Product">Produkt</option>
-              <option [value]="FeedbackCategory.Service">Service</option>
-              <option [value]="FeedbackCategory.Support">Support</option>
-              <option [value]="FeedbackCategory.General">Allgemein</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Bewertung</label>
-          <div class="star-row">
-            <span class="star" 
-                  *ngFor="let star of [1,2,3,4,5]" 
-                  [class.active]="isStarActive(star)"
-                  (click)="setRating(star)">★</span>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Feedback Text</label>
-          <textarea [(ngModel)]="newFeedback.text" placeholder="Teile deine Erfahrung..."></textarea>
-        </div>
-
-        <button class="btn-submit" [disabled]="isSubmitting" (click)="submitFeedback()">
-          <div class="spinner" [style.display]="isSubmitting ? 'block' : 'none'"></div>
-          <span>{{ isSubmitting ? 'KI analysiert...' : 'Analysieren & Speichern' }}</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Back Button -->
-    <div>
-      <a routerLink="/dashboard" class="btn-back">
-        <i class="bi bi-arrow-left-circle me-2"></i>
-        Zurück zum Dashboard
-      </a>
-    </div>
-
-  </div>
-
-  <!-- FEED -->
-  <div class="feed">
-    <div class="feed-top">
-      <div class="feed-title">Kunden­<span>stimmen</span></div>
-      <div class="feed-count">{{ filteredFeedbacks.length }} Einträge</div>
-    </div>
-
-    <div class="filter-tabs">
-      <button class="tab" 
-              [class.active]="currentFilter === 'all'" 
-              (click)="setFilter('all')">Alle</button>
-      <button class="tab" 
-              [class.active]="currentFilter === 'positive'" 
-              (click)="setFilter('positive')">😊 Positiv</button>
-      <button class="tab" 
-              [class.active]="currentFilter === 'neutral'" 
-              (click)="setFilter('neutral')">😐 Neutral</button>
-      <button class="tab" 
-              [class.active]="currentFilter === 'negative'" 
-              (click)="setFilter('negative')">😞 Negativ</button>
-      <button class="tab" 
-              [class.active]="currentFilter === 'pending'" 
-              (click)="setFilter('pending')">⏳ Ausstehend</button>
-    </div>
-
-    <div class="cards">
-      <!-- Empty State -->
-      <div *ngIf="filteredFeedbacks.length === 0" class="empty-feed">
-        <span class="big-icon">🔍</span>
-        <p>Noch kein Feedback in dieser Kategorie.<br>Füge das erste hinzu!</p>
-      </div>
-
-      <!-- Feedback Cards -->
-      <div *ngFor="let fb of filteredFeedbacks" class="card" [ngClass]="getSentimentClass(fb.sentiment)">
-        <div class="card-top">
-          <div>
-            <div class="card-author">{{ fb.author || 'Anonym' }}</div>
-            <div class="card-meta">
-              <span class="category-tag">{{ getCategoryLabel(fb.category) }}</span>
-              <span class="card-date">{{ formatDate(fb.createdOn) }}</span>
+          <div class="modern-edit-body">
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="stat-num">{{ stats.total }}</div>
+                  <div class="stat-label">{{ 'FEEDBACK_ANALYZER.TOTAL' | translate }}</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="stat-card positive">
+                  <div class="stat-num">{{ stats.positive }}</div>
+                  <div class="stat-label">{{ 'FEEDBACK_ANALYZER.POSITIVE' | translate }}</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="stat-card neutral">
+                  <div class="stat-num">{{ stats.neutral }}</div>
+                  <div class="stat-label">{{ 'FEEDBACK_ANALYZER.NEUTRAL' | translate }}</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="stat-card negative">
+                  <div class="stat-num">{{ stats.negative }}</div>
+                  <div class="stat-label">{{ 'FEEDBACK_ANALYZER.NEGATIVE' | translate }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="small fw-semibold text-muted mb-1">{{ 'FEEDBACK_ANALYZER.SENTIMENT_DISTRIBUTION' | translate }}</div>
+            <div class="sentiment-bar">
+              <div class="bar-seg bar-pos" [style.width]="getBarWidth(stats.positive)" [title]="'FEEDBACK_ANALYZER.POSITIVE' | translate"></div>
+              <div class="bar-seg bar-neu" [style.width]="getBarWidth(stats.neutral)" [title]="'FEEDBACK_ANALYZER.NEUTRAL' | translate"></div>
+              <div class="bar-seg bar-neg" [style.width]="getBarWidth(stats.negative)" [title]="'FEEDBACK_ANALYZER.NEGATIVE' | translate"></div>
             </div>
           </div>
-          <div class="card-right">
-            <span class="sentiment-badge" [ngClass]="getSentimentClass(fb.sentiment)">
-              {{ getSentimentLabel(fb.sentiment) }}
-            </span>
-            <div class="stars-display">{{ getStars(fb.rating) }}</div>
+        </div>
+
+        <!-- Feedback Form Card -->
+        <div class="modern-edit-card">
+          <div class="modern-edit-header">
+            <h5 class="mb-0">
+              <i class="bi bi-plus-circle me-2"></i>{{ 'FEEDBACK_ANALYZER.NEW_FEEDBACK' | translate }}
+            </h5>
+          </div>
+          <div class="modern-edit-body">
+            <div class="modern-form-group">
+              <label class="modern-form-label">
+                <i class="bi bi-person"></i>{{ 'FEEDBACK_ANALYZER.NAME' | translate }}
+              </label>
+              <input type="text" class="form-control modern-form-control"
+                     [(ngModel)]="newFeedback.author" name="author"
+                     [placeholder]="'FEEDBACK_ANALYZER.NAME_PLACEHOLDER' | translate">
+            </div>
+            <div class="modern-form-group">
+              <label class="modern-form-label">
+                <i class="bi bi-tag"></i>{{ 'FEEDBACK_EDIT.CATEGORY' | translate }}
+              </label>
+              <select class="form-select modern-form-select"
+                      [(ngModel)]="newFeedback.category" name="category">
+                <option [value]="FeedbackCategory.Product">{{ 'FEEDBACK_CATEGORY.PRODUCT' | translate }}</option>
+                <option [value]="FeedbackCategory.Service">{{ 'FEEDBACK_CATEGORY.SERVICE' | translate }}</option>
+                <option [value]="FeedbackCategory.Support">{{ 'FEEDBACK_CATEGORY.SUPPORT' | translate }}</option>
+                <option [value]="FeedbackCategory.General">{{ 'FEEDBACK_CATEGORY.GENERAL' | translate }}</option>
+              </select>
+            </div>
+            <div class="modern-form-group">
+              <label class="modern-form-label">
+                <i class="bi bi-star"></i>{{ 'FEEDBACK_EDIT.RATING' | translate }}
+              </label>
+              <div class="star-row">
+                <span class="star"
+                      *ngFor="let star of [1,2,3,4,5]"
+                      [class.active]="isStarActive(star)"
+                      (click)="setRating(star)">★</span>
+              </div>
+            </div>
+            <div class="modern-form-group">
+              <label class="modern-form-label">
+                <i class="bi bi-chat-text"></i>{{ 'FEEDBACK_ANALYZER.FEEDBACK_TEXT' | translate }}
+              </label>
+              <textarea class="form-control modern-form-control"
+                        [(ngModel)]="newFeedback.text" name="text"
+                        [placeholder]="'FEEDBACK_ANALYZER.TEXT_PLACEHOLDER' | translate"
+                        rows="4"></textarea>
+            </div>
+            <div class="modern-form-actions">
+              <button class="btn modern-btn-save w-100"
+                      [disabled]="isSubmitting" (click)="submitFeedback()">
+                <span class="spinner me-2" [style.display]="isSubmitting ? 'inline-block' : 'none'"></span>
+                <i *ngIf="!isSubmitting" class="bi bi-cpu me-2"></i>
+                {{ (isSubmitting ? 'FEEDBACK_ANALYZER.ANALYZING' : 'FEEDBACK_ANALYZER.SUBMIT') | translate }}
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="card-text">{{ fb.text }}</div>
+      </div>
 
-        <!-- Analyzing Badge -->
-        <div *ngIf="fb.sentiment === Sentiment.Pending" class="analyzing-badge">
-          <div class="mini-spinner"></div>
-          KI analysiert Sentiment...
+      <!-- RIGHT: Feed -->
+      <div class="col-lg-8">
+
+        <!-- Filter Toolbar -->
+        <div class="list-toolbar mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0">
+              {{ 'FEEDBACK_ANALYZER.CUSTOMER_VOICES' | translate }}
+            </h4>
+            <span class="badge bg-primary">{{ filteredFeedbacks.length }} {{ 'FEEDBACK_ANALYZER.ENTRIES' | translate }}</span>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-sm"
+                    [class.btn-primary]="currentFilter === 'all'"
+                    [class.btn-outline-secondary]="currentFilter !== 'all'"
+                    (click)="setFilter('all')">{{ 'FEEDBACK_ANALYZER.FILTER_ALL' | translate }}</button>
+            <button class="btn btn-sm"
+                    [class.btn-success]="currentFilter === 'positive'"
+                    [class.btn-outline-success]="currentFilter !== 'positive'"
+                    (click)="setFilter('positive')">😊 {{ 'FEEDBACK_ANALYZER.POSITIVE' | translate }}</button>
+            <button class="btn btn-sm"
+                    [class.btn-warning]="currentFilter === 'neutral'"
+                    [class.btn-outline-warning]="currentFilter !== 'neutral'"
+                    (click)="setFilter('neutral')">😐 {{ 'FEEDBACK_ANALYZER.NEUTRAL' | translate }}</button>
+            <button class="btn btn-sm"
+                    [class.btn-danger]="currentFilter === 'negative'"
+                    [class.btn-outline-danger]="currentFilter !== 'negative'"
+                    (click)="setFilter('negative')">😞 {{ 'FEEDBACK_ANALYZER.NEGATIVE' | translate }}</button>
+            <button class="btn btn-sm"
+                    [class.btn-secondary]="currentFilter === 'pending'"
+                    [class.btn-outline-secondary]="currentFilter !== 'pending'"
+                    (click)="setFilter('pending')">⏳ {{ 'FEEDBACK_ANALYZER.PENDING' | translate }}</button>
+          </div>
         </div>
 
-        <!-- AI Summary -->
-        <div *ngIf="fb.summary" class="card-summary">{{ fb.summary }}</div>
+        <!-- Feedback Cards -->
+        <div *ngFor="let fb of filteredFeedbacks"
+             class="modern-list-item feedback-item"
+             [ngClass]="getSentimentClass(fb.sentiment)">
+          <div class="list-item-header">
+            <div class="list-item-icon" [ngClass]="'icon-' + getSentimentClass(fb.sentiment)">
+              <span *ngIf="fb.sentiment === Sentiment.Positive">😊</span>
+              <span *ngIf="fb.sentiment === Sentiment.Neutral">😐</span>
+              <span *ngIf="fb.sentiment === Sentiment.Negative">😞</span>
+              <span *ngIf="fb.sentiment === Sentiment.Pending">⏳</span>
+            </div>
+            <div class="flex-grow-1">
+              <h5 class="list-item-title">{{ fb.author || ('FEEDBACK_ANALYZER.ANONYMOUS' | translate) }}</h5>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="category-tag">{{ getCategoryLabel(fb.category) | translate }}</span>
+                <small class="text-muted">{{ formatDate(fb.createdOn) }}</small>
+              </div>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-1">
+              <span class="badge sentiment-badge" [ngClass]="'sb-' + getSentimentClass(fb.sentiment)">
+                {{ getSentimentLabel(fb.sentiment) | translate }}
+              </span>
+              <span class="stars-display">{{ getStars(fb.rating) }}</span>
+            </div>
+          </div>
 
-        <!-- Keywords -->
-        <div *ngIf="fb.keywords" class="card-keywords">
-          <span *ngFor="let keyword of parseKeywords(fb.keywords)" class="keyword">{{ keyword }}</span>
+          <p class="card-text mt-2 mb-2">{{ fb.text }}</p>
+
+          <!-- Analyzing Badge -->
+          <div *ngIf="fb.sentiment === Sentiment.Pending" class="analyzing-badge">
+            <div class="mini-spinner"></div>
+            {{ 'FEEDBACK_ANALYZER.AI_ANALYZING' | translate }}
+          </div>
+
+          <!-- AI Summary -->
+          <div *ngIf="fb.summary" class="card-summary">
+            <i class="bi bi-robot me-1"></i>{{ fb.summary }}
+          </div>
+
+          <!-- Keywords -->
+          <div *ngIf="fb.keywords" class="card-keywords">
+            <span *ngFor="let keyword of parseKeywords(fb.keywords)" class="keyword">{{ keyword }}</span>
+          </div>
         </div>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredFeedbacks.length === 0" class="empty-state">
+          <div class="empty-state-icon">
+            <i class="bi bi-chat-square-text"></i>
+          </div>
+          <p class="empty-state-text">{{ 'FEEDBACK_ANALYZER.EMPTY_STATE' | translate }}</p>
+        </div>
+
       </div>
     </div>
   </div>
-
 </div>

@@ -109,7 +109,9 @@
       "DASHBOARD_TITLE": "Dashboard",
       "DASHBOARD_TEXT": "Overview",
       "FEEDBACK_TITLE": "Feedback",
-      "FEEDBACK_TEXT": "Manage customer feedback"
+      "FEEDBACK_TEXT": "Manage customer feedback",
+      "FEEDBACK_ANALYZER_TITLE": "Feedback Analyzer",
+      "FEEDBACK_ANALYZER_TEXT": "AI-powered feedback analysis"
     }
   },
   "MESSAGE_BOX": {
@@ -203,6 +205,30 @@
     "POSITIVE": "Positive",
     "NEUTRAL": "Neutral",
     "NEGATIVE": "Negative"
+  },
+  "FEEDBACK_ANALYZER": {
+    "TITLE": "PulseCheck",
+    "N8N_STATUS": "n8n AI Sentiment-Agent",
+    "OVERVIEW": "Overview",
+    "TOTAL": "Total",
+    "POSITIVE": "Positive",
+    "NEUTRAL": "Neutral",
+    "NEGATIVE": "Negative",
+    "PENDING": "Pending",
+    "SENTIMENT_DISTRIBUTION": "Sentiment Distribution",
+    "NEW_FEEDBACK": "New Feedback",
+    "NAME": "Name",
+    "NAME_PLACEHOLDER": "Max Mustermann",
+    "FEEDBACK_TEXT": "Feedback Text",
+    "TEXT_PLACEHOLDER": "Share your experience...",
+    "ANALYZING": "AI analyzing...",
+    "SUBMIT": "Analyze & Save",
+    "CUSTOMER_VOICES": "Customer Voices",
+    "ENTRIES": "Entries",
+    "FILTER_ALL": "All",
+    "ANONYMOUS": "Anonymous",
+    "AI_ANALYZING": "AI is analyzing sentiment...",
+    "EMPTY_STATE": "No feedback in this category yet. Add the first one!"
   },
   "COMMON": {
     "SAVE": "Save",
